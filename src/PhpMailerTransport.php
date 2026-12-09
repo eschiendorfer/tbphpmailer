@@ -29,14 +29,20 @@ use TbPhpMailer;
 use Thirtybees\Core\Mail\MailAddress;
 use Thirtybees\Core\Mail\MailTransport;
 use Thirtybees\Core\Mail\EnvelopeFromSupport;
+use Thirtybees\Core\Mail\MessageIdSupport;
 use Translate;
 
-class PhpMailerTransport implements MailTransport, EnvelopeFromSupport
+class PhpMailerTransport implements MailTransport, EnvelopeFromSupport, MessageIdSupport
 {
     /**
      * @var string|null
      */
     protected $envelopeFrom = null;
+
+    /**
+     * @var string|null
+     */
+    protected $messageId = null;
 
     /**
      * @return string
@@ -63,6 +69,15 @@ class PhpMailerTransport implements MailTransport, EnvelopeFromSupport
     public function setEnvelopeFrom(string $email)
     {
         $this->envelopeFrom = $email;
+    }
+
+    /**
+     * @param string $messageId
+     * @return void
+     */
+    public function setMessageId(string $messageId)
+    {
+        $this->messageId = $messageId;
     }
 
     /**
@@ -117,7 +132,7 @@ class PhpMailerTransport implements MailTransport, EnvelopeFromSupport
         $message->isSMTP();
         $message->CharSet = 'UTF-8';
         $message->Host = $this->getConfig(TbPhpMailer::CONFIG_MAIL_SERVER, $idShop);
-        $message->MessageID = $this->generateId();
+        $message->MessageID = $this->messageId ?? $this->generateId();
         $message->SMTPAuth = $this->getBoolConfig(TbPhpMailer::CONFIG_SMTP_AUTH, $idShop, true);
         $message->SMTPDebug = false;
         $message->Username = $this->getConfig(TbPhpMailer::CONFIG_MAIL_USER, $idShop);
